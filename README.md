@@ -14,4 +14,4 @@ It was my first complex project with JavaScript. And I struggled a lot. Most of 
 I I copy pasted most of the AI code in my project, the ones I retyped was before the Slack announcement. Sorry :<
 
 ## How To Access To The Website
-You can try this project from this link:
+You can try this project from this link: https://iboobey.github.io/visual-bass-ic/
