@@ -8,6 +8,7 @@ const ctx = canvas.getContext("2d");
 let audioCtx;
 let analyzer;
 let data;
+let waveformData;
 
 
 
@@ -27,27 +28,30 @@ audio.onplay = () => {
 
         source.connect(analyzer);
         analyzer.connect(audioCtx.destination);
-
+        
         analyzer.fftSize = 256;
         analyzer.smoothingTimeConstant = 0.75
-
+        
+        waveformData = new Uint8Array(analyzer.fftSize);
         data = new Uint8Array(analyzer.frequencyBinCount);
-
+        
         draw();
     }
-
+    
     audioCtx.resume()
 };
 
 
-function draw() {
+
+
+function barDraw() {
     analyzer.getByteFrequencyData(data);
-
+    
     ctx.clearRect(0,0,canvas.clientWidth, canvas.height);
-
+    
     const barWidth = canvas.width / data.length;
     const centerY = canvas.height / 2;
-
+    
     for (let i = 0; i < data.length; i++) {
         
         const amplitude = data[i] / 255;
@@ -55,7 +59,7 @@ function draw() {
         
         const radius = 4;
         let total = 0;
-
+        
         for (let offset = -radius; offset <= radius; offset++) {
             const neighborIndex = Math.max(0, Math.min(data.length - 1, i + offset));
             total += data[neighborIndex];
@@ -64,18 +68,24 @@ function draw() {
         
         const colorAmplitude = total / ((radius * 2 + 1) * 255);
         const hue = 220 - colorAmplitude * 220;
-
+        
         ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
-
+        
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+        
+        
+        
+        
         const x = i * barWidth;
-
+        
         ctx.fillRect(
             x,
             centerY - height,
             barWidth - 1,
             height
         );
-
+        
         ctx.fillRect(
             x,
             centerY,
@@ -83,6 +93,49 @@ function draw() {
             height
         );
     }
+}
 
-    requestAnimationFrame(draw)
+
+function waveDraw() {
+    analyzer.getByteTimeDomainData(waveformData);
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    const centerY = canvas.height / 2;
+    
+    ctx.beginPath();
+    
+    for (let i = 0; i < waveformData.length; i++) {
+        
+        const radius = 4;
+        let total = 0;
+        
+    for (let offset = -radius; offset <= radius; offset++) {
+            const neighborIndex = Math.max(0, Math.min(waveformData.length - 1, i + offset));
+            total += waveformData[neighborIndex];
+        } 
+        
+        const smoothedSample = total / (radius * 2 + 1);
+        const sample = (smoothedSample - 128) / 128;
+        const y = centerY + sample * canvas.height / 2;
+        const x = i / (waveformData.length - 1) * canvas.width;
+        
+        if (i === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
+    }
+    
+    ctx.strokeStyle = "#00EAFF";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+}
+
+
+function draw() {
+    waveDraw();
+    requestAnimationFrame(draw);
 }
