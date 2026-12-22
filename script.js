@@ -11,9 +11,10 @@ const toggleView = document.getElementById("toggleView");
 let visualizerMode = "bars";
 let audioCtx;
 let analyzer;
+
 let data;
 let waveformData;
-
+let particles = [];
 
 
 file.onchange = () => {
@@ -45,6 +46,8 @@ audio.onplay = () => {
         
         waveformData = new Uint8Array(analyzer.fftSize);
         data = new Uint8Array(analyzer.frequencyBinCount);
+        
+        createParticles();
         
         draw();
     }
@@ -157,13 +160,99 @@ function waveDraw() {
 }
 
 
-function draw() {
-    if (visualizerMode === "wave") {
-        waveDraw();
-    } else {
-        barDraw();
-    }
+function createParticles () {
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const minSize = Math.min(canvas.height, canvas.width);
 
-    requestAnimationFrame(draw);
+    particles = Array.from({length: 48}, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = minSize * (0.25 + Math.random() / 3);
+
+        return {
+            x: centerX + Math.cos(angle) * radius,
+            y: centerY + Math.sin(angle) * radius,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            frequencyIndex: Math.floor(Math.random() * data.length),
+            size: 1 + Math.random() * 2
+        };
+    });
 }
 
+
+function circleParticlesDraw () {
+    analyzer.getByteFrequencyData(data);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const minSize = Math.min(canvas.height, canvas.width);
+    const innerRadius = minSize * 0.16
+    const barNumber = data.length
+
+
+    for (let i = 0; i < barNumber; i++) {
+        const amplitude = data[i] / 255;
+        const angle = (i / barNumber) * Math.PI * 2 ;
+        const outerRadius = 10 + innerRadius + amplitude * minSize / 5;
+        
+        const x1 = centerX + Math.cos(angle) * innerRadius;
+        const y1 = centerY + Math.sin(angle) * innerRadius;
+        const x2 = centerX + Math.cos(angle) * outerRadius;
+        const y2 = centerY + Math.sin(angle) * outerRadius;
+
+        ctx.strokeStyle = `hsl(${190 + amplitude * 140}, 95%, 60%)`;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    }
+
+    for (const particle of particles) {
+        const power = data[particle.frequencyIndex] / 255;
+
+        const dx = particle.x - centerX;
+        const dy = particle.y - centerY;
+        const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+
+        const targetRadius = minSize * (0.40 + power * 0.03);
+        const radialForce = (targetRadius - distance) * 0.006;
+        const spin = 0.015 + power * 0.03;
+
+        particle.vx += (dx / distance) * radialForce - (dy / distance) * spin;
+        particle.vy += (dy / distance) * radialForce + (dx / distance) * spin;
+
+        particle.vx *= 0.96;
+        particle.vy *= 0.96;
+
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+
+
+        const color = `hsl(${200 + power * 160}, 100%, 67%)`;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = power * 2 + 16;
+    
+        ctx.beginPath();
+    
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size + power * 2,
+            0,
+            Math.PI * 2
+        );
+        
+        ctx.fill();
+    }
+}
+
+
+function draw() {
+
+    circleParticlesDraw();
+    requestAnimationFrame(draw);
+}
