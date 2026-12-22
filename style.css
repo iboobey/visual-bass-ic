@@ -13,7 +13,7 @@ body {
     min-height: 100vh;
 }
 
-h1, h2 {
+h1, h2, footer {
     margin: 20px auto 20px auto;
     width: fit-content;
     padding: 12px 16px;

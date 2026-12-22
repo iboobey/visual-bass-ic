@@ -10,7 +10,13 @@
         <h1>Visual Bass-ic</h1>
     </header>
 
-    <audio id="audio" controls></audio>
+    <select id="preloadedAudios">
+        <option value="">Select Preloaded Audio</option>
+        <option value="PreloadedAudios\Tetris.ogg">Tetris</option>
+        <option value="PreloadedAudios\Minecraft-Sweden.mp3">Minecraft-Sweden</option>
+        <option value="PreloadedAudios\Undertale-Megalovania.mp3">Undertale-Megalovania</option>
+    </select>
+    <audio id="audio" controls preload="metadata"></audio>
     <h2> Choose Your File </h2>
     <input type="file" id="file" accept="audio/*">
     <div class="viewButtonsDiv">
@@ -20,6 +26,8 @@
     </div>
     <canvas id="canvas" width="800" height="300"></canvas>
 
+    <footer>Made by iboo, for Advent</footer>
+    
     <script src="script.js" ></script>
 </body>
 </html>
