@@ -7,6 +7,7 @@ const ctx = canvas.getContext("2d");
 const modeButtons = document.querySelectorAll("[data-mode]");
 const preloadedAudios = document.getElementById("preloadedAudios");
 
+let uploadedAudioUrl = null
 let visualizerMode = "bars";
 let audioCtx;
 let analyzer;
@@ -17,11 +18,11 @@ let particles = [];
 
 
 preloadedAudios.addEventListener("change", () => {
-    if (!preloadedAudios.value) return;
-    audio.src= URL.createObjectURL(preloadedAudios.value);
-    audio.load();
-    audio.play()
-});
+         if (!preloadedAudios.value) return;
+         audio.src = preloadedAudios.value;
+         audio.load();
+         audio.play();
+    });
 
 
 file.onchange = () => {
