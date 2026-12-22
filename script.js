@@ -4,7 +4,11 @@ const file = document.getElementById("file");
 const audio = document.getElementById("audio");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
+const toggleView = document.getElementById("toggleView");
 
+
+
+let visualizerMode = "bars";
 let audioCtx;
 let analyzer;
 let data;
@@ -19,6 +23,13 @@ file.onchange = () => {
 };
 
 
+toggleView.addEventListener("click", () => {
+    visualizerMode = visualizerMode === "bars" ? "wave" : "bars";
+
+    toggleView.textContent = visualizerMode === "wave" ? "Swith to bars view" : "Switch to wave view";
+});
+
+
 audio.onplay = () => {
     if (!audioCtx) {
         audioCtx = new AudioContext();
@@ -30,7 +41,7 @@ audio.onplay = () => {
         analyzer.connect(audioCtx.destination);
         
         analyzer.fftSize = 256;
-        analyzer.smoothingTimeConstant = 0.75
+        analyzer.smoothingTimeConstant = 0.75;
         
         waveformData = new Uint8Array(analyzer.fftSize);
         data = new Uint8Array(analyzer.frequencyBinCount);
@@ -38,7 +49,7 @@ audio.onplay = () => {
         draw();
     }
     
-    audioCtx.resume()
+    audioCtx.resume();
 };
 
 
@@ -147,6 +158,12 @@ function waveDraw() {
 
 
 function draw() {
-    waveDraw();
+    if (visualizerMode === "wave") {
+        waveDraw();
+    } else {
+        barDraw();
+    }
+
     requestAnimationFrame(draw);
 }
+
