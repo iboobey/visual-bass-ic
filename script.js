@@ -4,8 +4,7 @@ const file = document.getElementById("file");
 const audio = document.getElementById("audio");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-const toggleView = document.getElementById("toggleView");
-
+const modeButtons = document.querySelectorAll("[data-mode]");
 
 
 let visualizerMode = "bars";
@@ -17,6 +16,7 @@ let waveformData;
 let particles = [];
 
 
+
 file.onchange = () => {
     if (!file.files.length) return;
 
@@ -24,11 +24,15 @@ file.onchange = () => {
 };
 
 
-toggleView.addEventListener("click", () => {
-    visualizerMode = visualizerMode === "bars" ? "wave" : "bars";
+function selectMode (mode) {
+    visualizerMode = mode;
 
-    toggleView.textContent = visualizerMode === "wave" ? "Swith to bars view" : "Switch to wave view";
-});
+    modeButtons.forEach((button) => {
+        const selected = button.dataset.mode === mode;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+    });
+}
 
 
 audio.onplay = () => {
@@ -55,7 +59,13 @@ audio.onplay = () => {
     audioCtx.resume();
 };
 
+modeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        selectMode(button.dataset.mode);
+    });
+});
 
+selectMode(visualizerMode);
 
 
 function barDraw() {
@@ -252,7 +262,13 @@ function circleParticlesDraw () {
 
 
 function draw() {
-
-    circleParticlesDraw();
+    if (visualizerMode === "bars") {
+        barDraw();
+    } else if (visualizerMode === "wave") {
+        waveDraw();
+    } else if (visualizerMode === "circle") {
+        circleParticlesDraw();
+    }
+    
     requestAnimationFrame(draw);
 }
