@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>Audio Visualizer</title>
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
+    <header>
+        <h1>Visual Bass-ic</h1>
+    </header>
+
     <audio id="audio" controls></audio>
-    
+    <h2> Choose Your File </h2>
+    <input type="file" id="file" accept="audio/*">
     <div class="viewButtonsDiv">
         <button type="button" data-mode="bars">Bars View</button>
         <button type="button" data-mode="wave">Wave View</button>
