@@ -29,7 +29,7 @@ audio.onplay = () => {
         analyzer.connect(audioCtx.destination);
 
         analyzer.fftSize = 256;
-        analyzer.smoothingTimeConstant = .75
+        analyzer.smoothingTimeConstant = 0.75
 
         data = new Uint8Array(analyzer.frequencyBinCount);
 
@@ -45,16 +45,40 @@ function draw() {
 
     ctx.clearRect(0,0,canvas.clientWidth, canvas.height);
 
-    const barWidth = canvas.width / data.length
+    const barWidth = canvas.width / data.length;
+    const centerY = canvas.height / 2;
 
     for (let i = 0; i < data.length; i++) {
-        const height = (data[i] / 255) * canvas.height ;
+        
+        const amplitude = data[i] / 255;
+        const height = amplitude* canvas.height / 2 ;
+        
+        const radius = 4;
+        let total = 0;
 
-        ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`
+        for (let offset = -radius; offset <= radius; offset++) {
+            const neighborIndex = Math.max(0, Math.min(data.length - 1, i + offset));
+            total += data[neighborIndex];
+        } 
+        
+        
+        const colorAmplitude = total / ((radius * 2 + 1) * 255);
+        const hue = 220 - colorAmplitude * 220;
+
+        ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
+
+        const x = i * barWidth;
 
         ctx.fillRect(
-            i * barWidth,
-            canvas.height - height,
+            x,
+            centerY - height,
+            barWidth - 1,
+            height
+        );
+
+        ctx.fillRect(
+            x,
+            centerY,
             barWidth - 1,
             height
         );
