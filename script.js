@@ -126,11 +126,22 @@ function waveDraw() {
             ctx.lineTo(x, y);
         }
     }
-    
-    ctx.strokeStyle = "#00EAFF";
+
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    gradient.addColorStop(0, "#00eeff");
+    gradient.addColorStop(0.5, "#8800ff");
+    gradient.addColorStop(1, "#ff00c8");
+
+    ctx.strokeStyle = gradient;
     ctx.lineWidth = 3;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
+
+    ctx.shadowColor = "#8b00ff";
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
     ctx.stroke();
 }
 
